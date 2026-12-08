@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.1 (experimental)
+
+- Fixed directional movement at fractional dividers. A left or upward move could select the source tile and reach monitor fallback. The layout now uses adjacent slots and the source row's midpoint to choose a neighbour in an uneven stack.
+- Added geometry regressions for all four directions, manual splits, minimum-height clamping, offset workspaces and workspace edges.
+- Added reproducible nested pointer, two-output and binary-upgrade tests. The native build, Lua settings, keybindings and plugin ABI checks retain their v0.1.0 interfaces.
+- Updated the GitHub Actions checkout step to the Node.js 24 runtime.
+- Recorded the v0.1.0 hyprpm installation and physical desktop results. Physical multi-monitor use and a live hyprpm upgrade to v0.1.1 remain unverified. [Validation and test procedure](docs/runtime.md)
+
 ## v0.1.0 (experimental) — 2026-12-08
 
 Initial prerelease for Hyprland 0.57.2 on Omarchy 4.6.0.
@@ -10,4 +18,4 @@ Initial prerelease for Hyprland 0.57.2 on Omarchy 4.6.0.
 - Added hyprpm packaging, Make targets, geometry and sanitizer tests, pinned native build CI, and a disposable nested compositor test.
 - Added a one-workspace Omarchy trial with ABI preflight, manual mouse acceptance checks and rollback instructions.
 
-The live workspace 91 trial confirmed manual loading, layout selection and a clean rollback and unload. Horizontal, vertical and corner resizing felt smooth and held on release with both Super + right drag and direct border dragging. The nested compositor tests also passed. Physical monitor transfers and end-to-end hyprpm installation remain unverified. [Runtime acceptance record](docs/runtime.md)
+The live workspace 91 trial confirmed manual loading, layout selection and a clean rollback and unload. Horizontal, vertical and corner resizing felt smooth and held on release with both Super + right drag and direct border dragging. The nested compositor tests also passed. Subsequent use confirmed installation through hyprpm on the 49-inch monitor. [Runtime acceptance record](docs/runtime.md)

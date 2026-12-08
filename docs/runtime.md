@@ -4,7 +4,7 @@
 
 A live Omarchy 4.6.0 desktop trial matched the headers, executable and running compositor ABI and passed the native build, geometry, sanitizer and nested tests. After manual loading, `hyprctl -j activeworkspace` reported workspace 91 using `ultrawide`. Reloading the config cleared the temporary rule. The workspace query confirmed that no workspace was using the layout before unloading. Unload returned `ok`, the existing hyprbars plugin stayed loaded and `hyprctl configerrors` returned no errors.
 
-On workspace 91 the tester used a physical mouse to resize horizontally, vertically and diagonally with both Super + right drag and direct border dragging. All six gestures felt smooth and the dividers held their positions on release. Transfers between physical monitors and installation through hyprpm remain unverified.
+On workspace 91 the tester used a physical mouse to resize horizontally, vertically and diagonally with both Super + right drag and direct border dragging. All six gestures felt smooth and the dividers held their positions on release. The v0.1.0 installation from GitHub through hyprpm also built, installed, enabled and loaded successfully on the 49-inch Omarchy desktop. The tester confirmed automatic distribution, opening and closing after manual resizing, moving clients between workspaces and coexistence with Hyprbars.
 
 The automated nested test used eight Wayland clients, with ultrawide on workspace 1 and Dwindle on workspace 2. It checked actual client rectangles, native keyboard resizing on both axes, reload, floating, fullscreen, groups, swaps, transfers, Dwindle fallback and a second load/unload cycle.
 
@@ -28,7 +28,22 @@ python3 tools/check-abi.py && make -B && make test && make sanitize
 
 Continue only after all four commands pass. The first reads the headers selected by pkg-config and compares their commit and dependency ABI with both the installed Hyprland executable and the running compositor. The module also checks the loader API version and compares the full ABI hash during initialization. A mismatch calls for matching packages and headers before loading.
 
-For an isolated rehearsal, run `python3 tests/nested.py`. It needs foot, a Wayland parent and a usable graphics backend. It creates a private home, Wayland display and IPC directory, addresses its own compositor explicitly and terminates its test clients automatically.
+### Developer regression tests
+
+Run each command separately from the project root on a Wayland desktop with a rendering backend and Foot. Each run creates a private home, display and IPC directory, maps eight clients and terminates them on exit. Keep the parent compositor's nested window size steady during the tests.
+
+```bash
+python3 tests/nested.py
+python3 tests/nested.py --pointer
+python3 tests/nested.py --monitors
+```
+
+- The first run exercises the ordinary window lifecycle, including four directional moves and reversal to the original rectangles. On the same nested desktop the v0.1.0 binary failed the leftward move at a fractional divider. The v0.1.1 binary reached the adjacent tile.
+- The pointer run builds a test-only Wayland client with a C compiler, pkg-config, wayland-scanner and libwayland-client. It uses wtype for Super and the bundled MIT-licensed wlr-virtual-pointer protocol for motion and buttons. It checks both signs on each axis, diagonal drags, minimum-size stops, neighbouring and unrelated rectangles, release and recalculation. The protocol and tools are only used by this test.
+- The monitor run adds a headless output with a mode of 1800 × 1050, scale 1.25 and origin (−1440, 64). It moves a manually resized workspace there and back, verifies its proportions, exercises monitor fallback on and off, and resizes an independent destination workspace.
+- To test a binary upgrade, pass a copy or path to an ABI-matched v0.1.0 module with `python3 tests/nested.py --upgrade-from /path/to/v0.1.0/hypr-ultrawide.so`. The rehearsal copies it into the private directory, opens clients, unloads it, replaces it at the same path and checks v0.1.1 registration, Lua settings and client survival.
+
+These are local compositor tests. The hosted CI jobs cover geometry, sanitizers and native compilation. Physical output transfers and a package-manager upgrade in the user's live session still require separate validation.
 
 ## 2. Back up and inspect the baseline
 

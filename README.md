@@ -2,7 +2,7 @@
 
 A native Hyprland tiling layout for wide monitors. Open three terminals and each gets one third of the workspace. Open a fifth with the default four-column limit and it shares the rightmost column. Drag a divider to give a browser more width or a terminal more height.
 
-**v0.1.0 is experimental.** The supported environment is Omarchy 4.6.0 with Hyprland 0.57.2 at upstream commit `11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947`. On this desktop, horizontal, vertical and corner resizing felt smooth and held on release with both Super + right drag and direct border dragging. [One-workspace test and recovery guide](docs/runtime.md) · [Changelog](CHANGELOG.md)
+**v0.1.1 is experimental.** The supported environment is Omarchy 4.6.0 with Hyprland 0.57.2 at upstream commit `11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947`. This maintenance version fixes directional moves at fractional tile boundaries. The original release was installed through hyprpm and tested on a 49-inch ultrawide alongside Hyprbars. [One-workspace test and recovery guide](docs/runtime.md) · [Changelog](CHANGELOG.md)
 
 ## How windows are placed
 
@@ -133,6 +133,20 @@ hl.plugin.load(os.getenv("HOME") .. "/.local/lib/hyprland/hypr-ultrawide.so")
 
 ### Updates and rollback
 
+For an existing, enabled hyprpm installation tracking the official repository, run these commands from your Omarchy session. The update checks all installed plugin repositories. Inspect the running module's version afterwards.
+
+```sh
+hyprpm update && hyprctl plugin list
+```
+
+If the running `hypr-ultrawide` still reports `0.1.0`, reload that plugin individually and verify it reports `0.1.1`.
+
+```sh
+hyprpm disable hypr-ultrawide && hyprpm enable hypr-ultrawide && hyprctl plugin list
+```
+
+Hyprpm 0.57.2's ordinary reload skips an already-loaded enabled module. Your Lua settings, workspace rules and bindings carry forward. Reloading a native layout creates fresh in-memory proportions. [Hyprpm load-state implementation](https://github.com/hyprwm/Hyprland/blob/v0.57.2/hyprpm/src/core/PluginManager.cpp)
+
 After an Omarchy update, check `Hyprland --version` and `hyprctl version`. Native plugins use the running compositor's C++ ABI. The supported version is 0.57.2. For a different release, use a plugin revision targeting that release. For matching package or dependency updates, run `hyprpm update` and `hyprpm reload` once the session runs the updated compositor. For manual installs, unload the old module first, then run `make clean && make` and repeat the installation. The loader API version and the full compositor/header ABI hash are checked.
 
 To roll back:
@@ -154,20 +168,22 @@ make                 # Native shared object, GCC and matching Hyprland headers
 make test            # Standalone C++20 geometry suite
 make sanitize        # AddressSanitizer and UndefinedBehaviorSanitizer
 python3 tests/nested.py  # Separate nested Hyprland, requires Wayland, a usable graphics backend and foot
+python3 tests/nested.py --pointer    # Native Super + right drag and direct border drag
+python3 tests/nested.py --monitors   # Add a second virtual output at a different scale and origin
 make clean
 ```
 
-| Check | Initial validation |
+| Check | Validation |
 | --- | --- |
 | Native build | Compiled with GCC 16.2.1, warnings treated as errors, against Omarchy's Hyprland 0.57.2 headers. |
 | Geometry | Passed deterministic cases and 20,000 seeded mutations under GCC and Clang. Coverage includes empty workspaces, a 2,049-window stress case, fractional scales, offset and negative origins, reserved work areas, extreme resizes, swaps, transfers and repeated calculations. Six monitor modes from 1920 × 1080 to 7680 × 2160 are tested. |
 | Sanitizers | AddressSanitizer and UndefinedBehaviorSanitizer passed for the geometry suite. LeakSanitizer process inspection was unavailable in the initial build environment. |
 | Lua | Native layout selection, dispatchers and binding examples were checked with the installed configuration parser. The nested test also read back a non-default plugin setting after registration. |
 | Nested compositor | Verified native loading, workspace-specific selection, eight-window geometry, keyboard resize, equalize, swaps, groups, fullscreen, floating, workspace transfer, config reload, layout switching and unloading/reloading. Six virtual-pointer gestures also produced the expected changes in client rectangles. |
-| Live Omarchy desktop | Manual load, workspace 91 selection, six physical resize gestures, rollback and unload passed. Hyprbars remained loaded and Hyprland reported no configuration errors. |
+| Live Omarchy desktop (v0.1.0) | Installation and compilation from GitHub with hyprpm, enabling, loading, layout selection and automatic distribution passed. Horizontal, vertical and corner dragging, opening and closing after resizing, workspace transfers and coexistence with Hyprbars were verified on a 49-inch monitor. |
 | CI | Workflow supplied for GCC and Clang geometry tests, sanitizers and a native build using the exact upstream Hyprland revision. |
 
-The nested test starts a new compositor with a private home, runtime directory and IPC socket. Its commands address only the instance it starts. Transfers between physical monitors and end-to-end hyprpm installation remain unverified. [Runtime acceptance checks](docs/runtime.md)
+The v0.1.1 nested tests cover directional moves, mouse drags in both directions, minimum sizes, config reloads, virtual output transfers and replacement of a v0.1.0 module. Transfers between physical monitors and a live hyprpm upgrade to v0.1.1 remain unverified. [Developer test instructions and runtime acceptance checks](docs/runtime.md)
 
 ### Design and limitations
 
