@@ -2,7 +2,7 @@
 
 A native Hyprland tiling layout for wide monitors. Open three terminals and each gets one third of the workspace. Open a fifth with the default four-column limit and it shares the rightmost column. Drag a divider to give a browser more width or a terminal more height.
 
-Built for **Hyprland 0.57.2**, upstream commit `11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947`. The experimental v0.1.0 candidate builds on Omarchy 4.6.0 and passed geometry and nested compositor tests. Physical mouse resizing and physical monitor transfers await manual validation. [One-workspace test and recovery guide](docs/runtime.md) · [Changelog](CHANGELOG.md)
+**v0.1.0 is experimental.** The supported environment is Omarchy 4.6.0 with Hyprland 0.57.2 at upstream commit `11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947`. On this desktop, horizontal, vertical and corner resizing felt smooth and held on release with both Super + right drag and direct border dragging. [One-workspace test and recovery guide](docs/runtime.md) · [Changelog](CHANGELOG.md)
 
 ## How windows are placed
 
@@ -163,10 +163,11 @@ make clean
 | Geometry | Passed deterministic cases and 20,000 seeded mutations under GCC and Clang. Coverage includes empty workspaces, a 2,049-window stress case, fractional scales, offset and negative origins, reserved work areas, extreme resizes, swaps, transfers and repeated calculations. Six monitor modes from 1920 × 1080 to 7680 × 2160 are tested. |
 | Sanitizers | AddressSanitizer and UndefinedBehaviorSanitizer passed for the geometry suite. LeakSanitizer process inspection was unavailable in the initial build environment. |
 | Lua | Native layout selection, dispatchers and binding examples were checked with the installed configuration parser. The nested test also read back a non-default plugin setting after registration. |
-| Runtime | Passed in a disposable, host-backed nested Hyprland 0.57.2 session. Verified native loading, workspace-specific selection, eight-window geometry, keyboard resize, equalize, swaps, groups, fullscreen, floating, workspace transfer, config reload, layout switching and unloading/reloading. Six additional virtual-pointer gestures passed through the native input path, including corner and border resizing. Physical mouse feel and multi-monitor testing remain open. |
+| Nested compositor | Verified native loading, workspace-specific selection, eight-window geometry, keyboard resize, equalize, swaps, groups, fullscreen, floating, workspace transfer, config reload, layout switching and unloading/reloading. Six virtual-pointer gestures also produced the expected changes in client rectangles. |
+| Live Omarchy desktop | Manual load, workspace 91 selection, six physical resize gestures, rollback and unload passed. Hyprbars remained loaded and Hyprland reported no configuration errors. |
 | CI | Workflow supplied for GCC and Clang geometry tests, sanitizers and a native build using the exact upstream Hyprland revision. |
 
-The nested test starts a new compositor with a private home, runtime directory and IPC socket. It opens eight clients, checks their rectangles and resize behaviour, then exercises swaps, fullscreen, floating, groups, workspace transfers, reload and unloading. Its commands address only the instance it starts. Physical mouse/border dragging, multiple physical monitors and end-to-end hyprpm installation still need graphical validation. [Runtime acceptance checks](docs/runtime.md)
+The nested test starts a new compositor with a private home, runtime directory and IPC socket. Its commands address only the instance it starts. Transfers between physical monitors and end-to-end hyprpm installation remain unverified. [Runtime acceptance checks](docs/runtime.md)
 
 ### Design and limitations
 

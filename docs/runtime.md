@@ -2,7 +2,11 @@
 
 **Target environment:** Omarchy 4.6.0 with Hyprland 0.57.2 at `11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947`. A native plugin runs in the compositor process. A failure can end the session and close applications on every workspace. Save your work before the host trial.
 
-The automated nested test has passed on this environment with eight Wayland clients, the plugin loaded and working on workspace 1, and Dwindle on workspace 2. It checked actual client rectangles, native keyboard resizing on both axes, reload, floating, fullscreen, groups, swaps, transfers, Dwindle fallback and a second load/unload cycle. Physical mouse and border dragging, presentation smoothness and physical monitor transfers still require the manual checks below.
+A live Omarchy 4.6.0 desktop trial matched the headers, executable and running compositor ABI and passed the native build, geometry, sanitizer and nested tests. After manual loading, `hyprctl -j activeworkspace` reported workspace 91 using `ultrawide`. Reloading the config cleared the temporary rule. The workspace query confirmed that no workspace was using the layout before unloading. Unload returned `ok`, the existing hyprbars plugin stayed loaded and `hyprctl configerrors` returned no errors.
+
+On workspace 91 the tester used a physical mouse to resize horizontally, vertically and diagonally with both Super + right drag and direct border dragging. All six gestures felt smooth and the dividers held their positions on release. Transfers between physical monitors and installation through hyprpm remain unverified.
+
+The automated nested test used eight Wayland clients, with ultrawide on workspace 1 and Dwindle on workspace 2. It checked actual client rectangles, native keyboard resizing on both axes, reload, floating, fullscreen, groups, swaps, transfers, Dwindle fallback and a second load/unload cycle.
 
 A separate host-backed Wayland virtual-pointer run exercised six native gestures with eight clients, 2-pixel borders and inner gaps of 4. Both Super + right drag and direct left-button border drag produced these measured changes:
 
@@ -12,7 +16,7 @@ A separate host-backed Wayland virtual-pointer run exercised six native gestures
 | 18 logical pixels down | The top window in column two grew by 18 and its lower sibling shrank by 18. |
 | 24 right and 18 down | Both effects occurred together. Columns one and four retained their rectangles. |
 
-In all six cases the last rectangles during the drag matched the rectangles after release. These measurements cover virtual input in a real compositor. The checklist below covers the physical mouse and monitor experience.
+In all six cases the last rectangles during the drag matched the rectangles after release. The pixel measurements above come from the virtual-pointer run.
 
 ## 1. Build and verify
 
