@@ -27,6 +27,7 @@ struct Minimum {
 // A pointer edge moves in global coordinates. Automatic takes a size delta
 // from a keyboard command, where positive means grow the selected tile.
 enum class Edge { none, leading, trailing, automatic };
+enum class Direction { left, right, up, down };
 
 class Grid {
   public:
@@ -36,6 +37,7 @@ class Grid {
     void swap(Id first, Id second); // Also replaces a single resident in a cross-space swap.
     void equalize();
     bool resize(Id id, Rect area, Minimum min, Edge horizontal, Edge vertical, double dx, double dy);
+    [[nodiscard]] std::optional<Id> neighbour(Id id, Direction direction, Rect area, Minimum min = {}) const;
     [[nodiscard]] std::vector<Tile> tiles(Rect area, Minimum min = {}) const;
 
   private:

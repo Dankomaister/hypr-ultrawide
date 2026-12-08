@@ -183,6 +183,43 @@ bool Grid::resize(Id id, Rect area, Minimum min, Edge horizontal, Edge vertical,
     return x || y;
 }
 
+std::optional<Id> Grid::neighbour(Id id, Direction direction, Rect area, Minimum min) const {
+    const auto slot = locate(id);
+    if (!slot || area.width <= 0 || area.height <= 0)
+        return {};
+    const auto& column = columns_[slot->col];
+    switch (direction) {
+        case Direction::up:
+            if (slot->row == 0)
+                return {};
+            return column.rows[slot->row - 1];
+        case Direction::down:
+            if (slot->row + 1 == column.rows.size())
+                return {};
+            return column.rows[slot->row + 1];
+        case Direction::left:
+            if (slot->col == 0)
+                return {};
+            break;
+        case Direction::right:
+            if (slot->col + 1 == columns_.size())
+                return {};
+            break;
+    }
+
+    // Keep the source row's midpoint, including minimum-height clamping.
+    // A midpoint exactly on a divider belongs to the lower row.
+    const auto edges = [&](const Column& c) {
+        return boundaries(c.cuts, minimumFraction(min.height, area.height, c.rows.size()));
+    };
+    const auto source = edges(column);
+    const auto middle = (source[slot->row] + source[slot->row + 1]) / 2;
+    const auto& adjacent = columns_[direction == Direction::left ? slot->col - 1 : slot->col + 1];
+    const auto dest = edges(adjacent);
+    const auto row = std::upper_bound(dest.begin() + 1, dest.end() - 1, middle) - (dest.begin() + 1);
+    return adjacent.rows[row];
+}
+
 std::vector<Tile> Grid::tiles(Rect area, Minimum min) const {
     std::vector<Tile> result;
     if (size_ == 0 || area.width <= 0 || area.height <= 0)

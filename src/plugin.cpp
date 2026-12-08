@@ -127,16 +127,19 @@ class Ultrawide final : public ITiledAlgorithm {
         const auto space = liveSpace();
         if (!space || !t || !targets_.contains(idOf(t)))
             return;
-        const auto box = t->position();
-        auto point = box.middle();
+        using ultrawide::Direction;
+        Direction direction;
         switch (dir) {
-            case Math::DIRECTION_LEFT:  point.x = box.x - 0.5; break;
-            case Math::DIRECTION_RIGHT: point.x = box.x + box.w + 0.5; break;
-            case Math::DIRECTION_UP:    point.y = box.y - 0.5; break;
-            case Math::DIRECTION_DOWN:  point.y = box.y + box.h + 0.5; break;
+            case Math::DIRECTION_LEFT:  direction = Direction::left; break;
+            case Math::DIRECTION_RIGHT: direction = Direction::right; break;
+            case Math::DIRECTION_UP:    direction = Direction::up; break;
+            case Math::DIRECTION_DOWN:  direction = Direction::down; break;
             default: return;
         }
-        if (const auto other = tileAt(space, point); other && other != t) {
+        if (const auto id = grid_.neighbour(idOf(t), direction, rectOf(space->workArea()), minimum())) {
+            const auto other = targets_.at(*id).lock();
+            if (!other)
+                return;
             t->swap(other);
             if (silent && other->window())
                 Desktop::focusState()->fullWindowFocus(other->window(), Desktop::FOCUS_REASON_KEYBIND);
@@ -276,7 +279,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     minHeight = setting(handle, "plugin:ultrawide:min_row_height", "Minimum row allocation in logical pixels", 180);
     if (!HyprlandAPI::addTiledAlgo(handle, "ultrawide", &typeid(Ultrawide), [] { return makeUnique<Ultrawide>(); }))
         throw std::runtime_error("could not register the ultrawide layout");
-    return {"hypr-ultrawide", "Balanced columns for ultrawide monitors", "Dankomaister", "0.1.0"};
+    return {"hypr-ultrawide", "Balanced columns for ultrawide monitors", "Dankomaister", "0.1.1"};
 }
 
 // Hyprland unregisters the factory, replaces live algorithms and removes

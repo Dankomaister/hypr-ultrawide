@@ -164,6 +164,36 @@ void resizeAndMembership() {
     near(box(two.tiles(screen), 1).width, screen.width / 3);
 }
 
+void directionalMovement() {
+    using enum Direction;
+    for (const Rect area : {Rect{0, 0, 2562, 901}, Rect{-2561, -130, 2562, 901},
+                            Rect{195.25, 99.5, 1920 / 1.25, 1080 / 1.25}}) {
+        auto grid = open(8);
+        const auto next = [&](Id id, Direction dir) { return grid.neighbour(id, dir, area); };
+        // The first area's x=640.5 and y=450.5 dividers made the old
+        // rounded half-pixel probe hit its own tile moving left or up.
+        check(next(2, left) == 1 && next(1, right) == 2);
+        check(next(8, up) == 1 && next(1, down) == 8);
+        check(!next(1, left) && !next(1, up) && !next(5, right) && !next(5, down));
+        check(!next(99, right));
+        grid.remove(8); // Column one spans the full height; its midpoint is on a divider.
+        check(next(1, right) == 7 && next(7, left) == 1);
+        check(!next(1, up) && !next(1, down));
+        check(grid.resize(2, area, {}, trailing, trailing, 31.25, 42.75));
+        check(next(1, right) == 2 && next(2, down) == 7 && next(7, up) == 2);
+        grid.swap(1, 2);
+        check(next(2, right) == 1 && next(7, left) == 2);
+        // A shorter monitor forces both rows to half-height; returning
+        // restores the preferred divider and the original neighbour choice.
+        check(grid.neighbour(2, right, {-900, 120, 800, 250}) == 7);
+        check(next(2, right) == 1);
+    }
+    const auto single = open(1);
+    for (auto dir : {left, right, up, down})
+        check(!single.neighbour(1, dir, screen));
+    check(!Grid{}.neighbour(1, left, screen));
+}
+
 void sizingLimitsAndMonitors() {
     auto grid = open(8);
     grid.resize(1, screen, {}, trailing, trailing, 1e300, -1e300);
@@ -326,6 +356,7 @@ int main() {
     try {
         distribution();
         resizeAndMembership();
+        directionalMovement();
         sizingLimitsAndMonitors();
         reorderAndTransfer();
         randomized();
