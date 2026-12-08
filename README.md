@@ -99,16 +99,15 @@ Changing the actual column count resets widths. Adding or removing a row equaliz
 
 ### Bind equalize
 
-On plain Hyprland with the chord available, add this to your bindings:
+Omarchy 4.6 uses **Super + Ctrl + E** for the emoji picker. The 4.6.0 test host had **Super + Ctrl + U** free. Check your current bindings before adding the optional line below to `~/.config/hypr/bindings.lua`. An empty result means the chord was free in the queried keymap. The terminal command works without a binding.
 
-```lua
-hl.bind("SUPER + CTRL + E", hl.dsp.layout("equalize"))
+```sh
+hyprctl -j binds | jq '.[] | select(.modmask == 68 and ((.key | ascii_downcase) == "u" or .keycode == 30))'
+hyprctl dispatch 'hl.dsp.layout("equalize")'
 ```
 
-**Omarchy 4.6 binds Super + Ctrl + E to the emoji picker.** To deliberately replace that binding, put the following in `~/.config/hypr/bindings.lua`. To keep the picker, use another unbound chord or the terminal command above.
-
 ```lua
-o.rebind("SUPER + CTRL + E", "Equalize ultrawide tiles", hl.dsp.layout("equalize"))
+hl.bind("SUPER + CTRL + U", hl.dsp.layout("equalize"))
 ```
 
 ## Manual build and installation
@@ -140,7 +139,7 @@ To roll back:
 
 1. Restore `dwindle` in the global selection and any workspace rules that selected `ultrawide`. Remove the optional plugin settings, equalize binding and any manual load line. Reload your configuration and check `hyprctl configerrors`.
 2. For hyprpm, run the commands below. Keep a shared login-time `hyprpm reload` if you use other plugins.
-3. For a manual install, check `hyprctl plugin list`. If it is still loaded, run `hyprctl plugin unload "$HOME/.local/lib/hyprland/hypr-ultrawide.so"` before removing that file. Removing the optional Omarchy rebind restores the default emoji shortcut on config reload.
+3. For a manual install, check `hyprctl plugin list`. If it is still loaded, run `hyprctl plugin unload "$HOME/.local/lib/hyprland/hypr-ultrawide.so"` before removing that file.
 
 ```sh
 hyprpm disable hypr-ultrawide
@@ -184,4 +183,8 @@ The nested test starts a new compositor with a private home, runtime directory a
 | Unknown plugin setting at login | Use the guarded settings block. Confirm the settings are under `plugin.ultrawide` and the loaded module name is `hypr-ultrawide`. |
 | ABI mismatch or missing headers | Compare the running version, `Hyprland --version` and `pkg-config --modversion hyprland`. Rebuild against matching headers. |
 | A border drag has no effect | Enable `general.resize_on_border`, use an interior edge and check the configured minima. |
-| The equalize shortcut opens emojis | The Omarchy default still owns the chord. Use the optional rebind or select a free chord. |
+| Super + Ctrl + E opens emojis | This is the Omarchy default. Use the equalize command or the optional Super + Ctrl + U binding. |
+
+## License
+
+The original layout engine and plugin code use the [MIT license](LICENSE). The native build compiles inline code from Hyprland headers. Distributions of the plugin should include the [Hyprland BSD-3-Clause notice](LICENSES/Hyprland-BSD-3-Clause.txt).
