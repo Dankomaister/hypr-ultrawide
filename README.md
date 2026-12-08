@@ -205,4 +205,6 @@ The v0.1.1 nested tests cover directional moves, mouse drags in both directions,
 
 ## License
 
-The original layout engine and plugin code use the [MIT license](LICENSE). The native build compiles inline code from Hyprland headers. Distributions of the plugin should include the [Hyprland BSD-3-Clause notice](LICENSES/Hyprland-BSD-3-Clause.txt).
+hypr-ultrawide uses the BSD 3-Clause License. Binary distributions must include both the project's license notice and Hyprland's notice for inline code compiled from its headers. [Project license](LICENSE) · [Hyprland notice](LICENSES/Hyprland-BSD-3-Clause.txt)
+
+The virtual-pointer protocol used by the tests carries its own MIT notice. [Protocol license](tests/pointer/wlr-virtual-pointer-unstable-v1.xml)

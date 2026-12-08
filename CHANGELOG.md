@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Changed the project license from MIT to BSD 3-Clause to match Hyprland. The v0.1.0 and v0.1.1 tags carry the original MIT project license.
+
 ## v0.1.1 (experimental)
 
 - Fixed directional movement at fractional dividers. A left or upward move could select the source tile and reach monitor fallback. The layout now uses adjacent slots and the source row's midpoint to choose a neighbour in an uneven stack.
