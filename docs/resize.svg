@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="172" viewBox="0 0 920 172" role="img" aria-labelledby="title description">
+  <title id="title">Resizing a corner</title>
+  <desc id="description">Before and after dragging the bottom right corner of window three to the right and down. Both rows in column three get wider. The divider between windows three and six moves down. Columns one and two stay fixed.</desc>
+  <style>text { font-family: system-ui, sans-serif; fill: #ecf2f5 } .label { font-size: 15px; font-weight: 600 } .id { font-size: 15px; text-anchor: middle; dominant-baseline: central }</style>
+  <rect width="920" height="172" rx="9" fill="#162028"/>
+  <text class="label" x="20" y="29">Before</text>
+  <rect x="20.00" y="42.00" width="102.00" height="108.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="71.00" y="96.00">1</text>
+  <rect x="126.00" y="42.00" width="102.00" height="108.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="177.00" y="96.00">2</text>
+  <rect x="232.00" y="42.00" width="102.00" height="52.00" rx="3" fill="#255d57" stroke="#7fcebd"/>
+  <text class="id" x="283.00" y="68.00">3</text>
+  <rect x="232.00" y="98.00" width="102.00" height="52.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="283.00" y="124.00">6</text>
+  <rect x="338.00" y="42.00" width="102.00" height="52.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="389.00" y="68.00">4</text>
+  <rect x="338.00" y="98.00" width="102.00" height="52.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="389.00" y="124.00">5</text>
+  <text class="label" x="478" y="29">After dragging window 3’s bottom-right corner</text>
+  <rect x="478.00" y="42.00" width="102.00" height="108.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="529.00" y="96.00">1</text>
+  <rect x="584.00" y="42.00" width="102.00" height="108.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="635.00" y="96.00">2</text>
+  <rect x="690.00" y="42.00" width="131.68" height="69.92" rx="3" fill="#255d57" stroke="#7fcebd"/>
+  <text class="id" x="755.84" y="76.96">3</text>
+  <rect x="690.00" y="115.92" width="131.68" height="34.08" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="755.84" y="132.96">6</text>
+  <rect x="825.68" y="42.00" width="72.32" height="52.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="861.84" y="68.00">4</text>
+  <rect x="825.68" y="98.00" width="72.32" height="52.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="861.84" y="124.00">5</text>
+</svg>

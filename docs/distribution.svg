@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="568" viewBox="0 0 920 568" role="img" aria-labelledby="title description">
+  <title id="title">Opening one through eight windows</title>
+  <desc id="description">Numbered tiles show opening order. A new bottom row fills the fourth, third, second and first columns in turn.</desc>
+  <style>text { font-family: system-ui, sans-serif; fill: #ecf2f5 } .label { font-size: 15px; font-weight: 600 } .id { font-size: 15px; text-anchor: middle; dominant-baseline: central }</style>
+  <rect width="920" height="568" rx="9" fill="#162028"/>
+  <text class="label" x="20" y="27">1 window</text>
+  <rect x="20.00" y="35.00" width="420.00" height="102.00" rx="3" fill="#255d57" stroke="#7fcebd"/>
+  <text class="id" x="230.00" y="86.00">1</text>
+  <text class="label" x="478" y="27">2 windows</text>
+  <rect x="478.00" y="35.00" width="208.00" height="102.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="582.00" y="86.00">1</text>
+  <rect x="690.00" y="35.00" width="208.00" height="102.00" rx="3" fill="#255d57" stroke="#7fcebd"/>
+  <text class="id" x="794.00" y="86.00">2</text>
+  <text class="label" x="20" y="166">3 windows</text>
+  <rect x="20.00" y="174.00" width="137.33" height="102.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="88.67" y="225.00">1</text>
+  <rect x="161.33" y="174.00" width="137.33" height="102.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="230.00" y="225.00">2</text>
+  <rect x="302.67" y="174.00" width="137.33" height="102.00" rx="3" fill="#255d57" stroke="#7fcebd"/>
+  <text class="id" x="371.33" y="225.00">3</text>
+  <text class="label" x="478" y="166">4 windows</text>
+  <rect x="478.00" y="174.00" width="102.00" height="102.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="529.00" y="225.00">1</text>
+  <rect x="584.00" y="174.00" width="102.00" height="102.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="635.00" y="225.00">2</text>
+  <rect x="690.00" y="174.00" width="102.00" height="102.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="741.00" y="225.00">3</text>
+  <rect x="796.00" y="174.00" width="102.00" height="102.00" rx="3" fill="#255d57" stroke="#7fcebd"/>
+  <text class="id" x="847.00" y="225.00">4</text>
+  <text class="label" x="20" y="305">5 windows</text>
+  <rect x="20.00" y="313.00" width="102.00" height="102.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="71.00" y="364.00">1</text>
+  <rect x="126.00" y="313.00" width="102.00" height="102.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="177.00" y="364.00">2</text>
+  <rect x="232.00" y="313.00" width="102.00" height="102.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="283.00" y="364.00">3</text>
+  <rect x="338.00" y="313.00" width="102.00" height="49.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="389.00" y="337.50">4</text>
+  <rect x="338.00" y="366.00" width="102.00" height="49.00" rx="3" fill="#255d57" stroke="#7fcebd"/>
+  <text class="id" x="389.00" y="390.50">5</text>
+  <text class="label" x="478" y="305">6 windows</text>
+  <rect x="478.00" y="313.00" width="102.00" height="102.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="529.00" y="364.00">1</text>
+  <rect x="584.00" y="313.00" width="102.00" height="102.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="635.00" y="364.00">2</text>
+  <rect x="690.00" y="313.00" width="102.00" height="49.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="741.00" y="337.50">3</text>
+  <rect x="690.00" y="366.00" width="102.00" height="49.00" rx="3" fill="#255d57" stroke="#7fcebd"/>
+  <text class="id" x="741.00" y="390.50">6</text>
+  <rect x="796.00" y="313.00" width="102.00" height="49.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="847.00" y="337.50">4</text>
+  <rect x="796.00" y="366.00" width="102.00" height="49.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="847.00" y="390.50">5</text>
+  <text class="label" x="20" y="444">7 windows</text>
+  <rect x="20.00" y="452.00" width="102.00" height="102.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="71.00" y="503.00">1</text>
+  <rect x="126.00" y="452.00" width="102.00" height="49.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="177.00" y="476.50">2</text>
+  <rect x="126.00" y="505.00" width="102.00" height="49.00" rx="3" fill="#255d57" stroke="#7fcebd"/>
+  <text class="id" x="177.00" y="529.50">7</text>
+  <rect x="232.00" y="452.00" width="102.00" height="49.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="283.00" y="476.50">3</text>
+  <rect x="232.00" y="505.00" width="102.00" height="49.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="283.00" y="529.50">6</text>
+  <rect x="338.00" y="452.00" width="102.00" height="49.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="389.00" y="476.50">4</text>
+  <rect x="338.00" y="505.00" width="102.00" height="49.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="389.00" y="529.50">5</text>
+  <text class="label" x="478" y="444">8 windows</text>
+  <rect x="478.00" y="452.00" width="102.00" height="49.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="529.00" y="476.50">1</text>
+  <rect x="478.00" y="505.00" width="102.00" height="49.00" rx="3" fill="#255d57" stroke="#7fcebd"/>
+  <text class="id" x="529.00" y="529.50">8</text>
+  <rect x="584.00" y="452.00" width="102.00" height="49.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="635.00" y="476.50">2</text>
+  <rect x="584.00" y="505.00" width="102.00" height="49.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="635.00" y="529.50">7</text>
+  <rect x="690.00" y="452.00" width="102.00" height="49.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="741.00" y="476.50">3</text>
+  <rect x="690.00" y="505.00" width="102.00" height="49.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="741.00" y="529.50">6</text>
+  <rect x="796.00" y="452.00" width="102.00" height="49.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="847.00" y="476.50">4</text>
+  <rect x="796.00" y="505.00" width="102.00" height="49.00" rx="3" fill="#2c4151" stroke="#7391a6"/>
+  <text class="id" x="847.00" y="529.50">5</text>
+</svg>
