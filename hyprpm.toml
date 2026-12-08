@@ -1,0 +1,10 @@
+[repository]
+name = "hypr-ultrawide"
+authors = ["Dankomaister"]
+
+[hypr-ultrawide]
+description = "Balanced columns with native two-axis resizing for ultrawide monitors"
+authors = ["Dankomaister"]
+output = "build/hypr-ultrawide.so"
+build = ["make"]
+since_hyprland = 8015
