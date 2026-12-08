@@ -1,0 +1,36 @@
+name: CI
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  geometry:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        cxx: [g++, clang++]
+    steps:
+      - uses: actions/checkout@v4
+      - run: make test sanitize
+        env:
+          CXX: ${{ matrix.cxx }}
+
+  native:
+    runs-on: ubuntu-24.04
+    env:
+      HYPRLAND: github:hyprwm/Hyprland/11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            extra-substituters = https://hyprland.cachix.org
+            extra-trusted-public-keys = hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc=
+      - name: Compile with the pinned compositor's headers and toolchain
+        run: |
+          dev=$(nix build --no-link --print-out-paths "$HYPRLAND#hyprland^dev")
+          nix develop "$HYPRLAND#hyprland" --command bash -eu -c '
+            export PKG_CONFIG_PATH="$1/share/pkgconfig:$1/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
+            make CXXFLAGS="-O2 -Werror"
+          ' bash "$dev"
