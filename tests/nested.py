@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Exercise the plugin in a newly launched disposable Hyprland instance."""
+import argparse
 import json
 import os
 from pathlib import Path
+import shutil
 import signal
 import socket
 import subprocess
@@ -19,7 +21,7 @@ hl.config({
 for _, p in ipairs(hl.get_loaded_plugins()) do
     if p.name == "hypr-ultrawide" then
         hl.workspace_rule({workspace = "1", layout = "ultrawide"})
-        hl.config({plugin = {ultrawide = {max_columns = 4, min_column_width = 16, min_row_height = 16}}})
+        hl.config({plugin = {ultrawide = {max_columns = 4, min_column_width = 128, min_row_height = 96}}})
     end
 end
 """
@@ -41,7 +43,7 @@ def until(probe, description, server):
     raise RuntimeError(f"Timed out waiting for {description}")
 
 
-def exercise(root, server, env, processes):
+def exercise(root, server, env, processes, args):
     def private_sockets():
         ipc = list(root.glob("hypr/*/.socket.sock"))
         displays = [p for p in root.glob("wayland-*") if p.is_socket()]
@@ -66,9 +68,16 @@ def exercise(root, server, env, processes):
     def slots():
         return {name: (*w["at"], *w["size"]) for name, w in clients().items()}
 
-    require(ctl("plugin", "load", str(PLUGIN)).lower() == "ok", "Plugin load failed")
+    def wait(probe, description):
+        return until(probe, description, server)
+
+    plugin = PLUGIN
+    if args.upgrade_from:
+        plugin = root / PLUGIN.name
+        shutil.copyfile(args.upgrade_from, plugin)
+    require(ctl("plugin", "load", str(plugin)).lower() == "ok", "Plugin load failed")
     until(lambda: "hypr-ultrawide" in ctl("plugin", "list"), "plugin registration", server)
-    until(lambda: json.loads(ctl("-j", "getoption", "plugin.ultrawide.min_column_width")).get("int") == 16,
+    until(lambda: json.loads(ctl("-j", "getoption", "plugin.ultrawide.min_column_width")).get("int") == 128,
           "plugin configuration after registration", server)
     config_errors = ctl("configerrors")
     require(not config_errors, f"Nested Lua configuration errors: {config_errors}")
@@ -79,6 +88,29 @@ def exercise(root, server, env, processes):
                                           env=client_env, start_new_session=True,
                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         until(lambda: name in clients(), name, server)
+    if args.upgrade_from:
+        def versions():
+            return [p["version"] for p in json.loads(ctl("-j", "plugin", "list")) if p["name"] == "hypr-ultrawide"]
+
+        require(versions() == ["0.1.0"], "Expected the v0.1.0 module before replacement")
+        require(ctl("plugin", "unload", str(plugin)) == "ok", "Could not unload old module")
+        shutil.copyfile(PLUGIN, plugin)
+        require(ctl("plugin", "load", str(plugin)) == "ok", "Could not load replacement")
+        wait(lambda: versions() == ["0.1.1"] and json.loads(ctl("-j", "activeworkspace"))["tiledLayout"] == "ultrawide",
+             "replacement registration and workspace selection")
+        for key, value in (("max_columns", 4), ("min_column_width", 128), ("min_row_height", 96)):
+            require(json.loads(ctl("-j", "getoption", f"plugin.ultrawide.{key}"))["int"] == value,
+                    f"Setting {key} changed across the upgrade")
+        require(len(clients()) == 8 and not ctl("configerrors"), "Client or config error after upgrade")
+    if args.pointer:
+        import nested_resize
+        nested_resize.exercise(client_env, processes, PLUGIN.with_name("virtual-pointer"),
+                               ctl, dispatch, slots, wait)
+        return
+    if args.monitors:
+        import nested_monitors
+        nested_monitors.exercise(root / "home/nested.lua", ctl, dispatch, clients, slots, wait)
+        return
     initial = slots()
     columns = sorted({x for x, _, _, _ in initial.values()})
     require(len(columns) == 4, f"Expected four columns, got {initial}")
@@ -88,7 +120,17 @@ def exercise(root, server, env, processes):
     require(max(r[2] for r in initial.values()) - min(r[2] for r in initial.values()) <= 1,
             "Unequal initial columns")
 
-    first, last = "uw-test-1", "uw-test-8"
+    # Use the directional move dispatcher, which calls the layout callback.
+    # Dynamic nested modes may put either leading divider on a half pixel.
+    ordered = sorted(initial, key=lambda n: (initial[n][0], initial[n][1]))
+    for source, neighbour, outgoing, back in ((ordered[2], ordered[0], "l", "r"), (ordered[1], ordered[0], "u", "d")):
+        source_addr = "address:" + clients()[source]["address"]
+        dispatch(f'window.move({{window="{source_addr}",direction="{outgoing}"}})')
+        wait(lambda: slots()[source] == initial[neighbour], f"move {outgoing} to the adjacent tile")
+        dispatch(f'window.move({{window="{source_addr}",direction="{back}"}})')
+        wait(lambda: slots() == initial, "reversing the move")
+    # A reload can re-enumerate existing targets in a new order.
+    first, last = ordered[:2]
     addr = "address:" + clients()[first]["address"]
     dispatch(f'focus({{window = "{addr}"}})')
     dispatch('window.resize({x = 24, y = 16, relative = true})')
@@ -96,7 +138,7 @@ def exercise(root, server, env, processes):
           "keyboard resize on both axes", server)
     resized = slots()
     require(resized[last][2] == resized[first][2], "Column siblings must share the resized width")
-    require(resized["uw-test-4"] == initial["uw-test-4"], "Unrelated column changed")
+    require(resized[ordered[-1]] == initial[ordered[-1]], "Unrelated column changed")
     ctl("reload")
     until(lambda: not ctl("configerrors") and slots() == resized,
           "retained proportions after reload", server)
@@ -130,18 +172,29 @@ def exercise(root, server, env, processes):
     for name in ("dwindle", "ultrawide"):
         ctl("-r", "eval", f'hl.workspace_rule({{workspace = "1", layout = "{name}"}})')
         until(lambda: layout_is(name), f"switch to {name}", server)
-    require(ctl("plugin", "unload", str(PLUGIN)).lower() == "ok", "Plugin unload failed")
+    require(ctl("plugin", "unload", str(plugin)).lower() == "ok", "Plugin unload failed")
     until(lambda: "hypr-ultrawide" not in ctl("plugin", "list"), "clean unload", server)
     until(lambda: layout_is("dwindle"), "Dwindle fallback", server)
-    require(ctl("plugin", "load", str(PLUGIN)).lower() == "ok", "Plugin reload failed")
+    require(ctl("plugin", "load", str(plugin)).lower() == "ok", "Plugin reload failed")
     until(lambda: layout_is("ultrawide"), "fresh layout after plugin reload", server)
-    require(ctl("plugin", "unload", str(PLUGIN)).lower() == "ok", "Final plugin unload failed")
+    require(ctl("plugin", "unload", str(plugin)).lower() == "ok", "Final plugin unload failed")
     until(lambda: layout_is("dwindle"), "final rollback", server)
     require(len(clients()) == 8, "Lost a client on unload")
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--pointer", action="store_true", help="test native modifier and border drags")
+    mode.add_argument("--monitors", action="store_true", help="test transfers and scaling on two virtual outputs")
+    mode.add_argument("--upgrade-from", type=Path, metavar="OLD_SO", help="replace a v0.1.0 module in the private session")
+    args = parser.parse_args()
     require(PLUGIN.is_file(), "Build the plugin with make first")
+    config_text = CONFIG
+    if args.pointer:
+        import nested_resize
+        subprocess.run(["make", "build/virtual-pointer"], cwd=PLUGIN.parents[1], check=True)
+        config_text += nested_resize.CONFIG
     parent = Path(os.environ["XDG_RUNTIME_DIR"]) / os.environ["WAYLAND_DISPLAY"]
     require(parent.is_absolute() and parent.is_socket(), "Run from a Wayland session")
     with tempfile.TemporaryDirectory(prefix="uw-", dir="/tmp") as tmp:
@@ -152,7 +205,7 @@ def main():
         home = root / "home"
         home.mkdir()
         config = home / "nested.lua"
-        config.write_text(CONFIG)
+        config.write_text(config_text)
         env = {
             "PATH": os.environ["PATH"], "USER": os.environ["USER"], "LANG": "C.UTF-8",
             "HOME": str(home), "XDG_RUNTIME_DIR": tmp, "WAYLAND_DISPLAY": str(parent),
@@ -167,7 +220,7 @@ def main():
                                       stdout=log, stderr=log, start_new_session=True)
             processes.append(server)
             try:
-                exercise(root, server, env, processes)
+                exercise(root, server, env, processes, args)
             except Exception:
                 print(log_path.read_text()[-4000:])
                 raise

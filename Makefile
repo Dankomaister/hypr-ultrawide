@@ -34,3 +34,9 @@ sanitize: build/geometry-sanitize
 
 clean:
 	rm -rf build
+
+# Test client only. The plugin and standalone geometry suite do not use it.
+build/virtual-pointer: tests/pointer/client.c tests/pointer/wlr-virtual-pointer-unstable-v1.xml | build
+	wayland-scanner client-header $(word 2,$^) build/virtual-pointer.h
+	wayland-scanner private-code $(word 2,$^) build/virtual-pointer-protocol.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -Werror -Ibuild $< build/virtual-pointer-protocol.c $(shell $(PKG_CONFIG) --cflags --libs wayland-client) -o $@
