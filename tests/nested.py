@@ -12,12 +12,13 @@ import time
 PLUGIN = Path(__file__).resolve().parents[1] / "build/hypr-ultrawide.so"
 CONFIG = """
 hl.config({
-    general = {layout = "ultrawide", gaps_in = 0, gaps_out = 0, border_size = 0},
+    general = {layout = "dwindle", gaps_in = 0, gaps_out = 0, border_size = 0},
     animations = {enabled = false}, xwayland = {enabled = false},
     layout = {single_window_aspect_ratio = {0, 0}},
 })
 for _, p in ipairs(hl.get_loaded_plugins()) do
     if p.name == "hypr-ultrawide" then
+        hl.workspace_rule({workspace = "1", layout = "ultrawide"})
         hl.config({plugin = {ultrawide = {max_columns = 4, min_column_width = 16, min_row_height = 16}}})
     end
 end
@@ -69,7 +70,8 @@ def exercise(root, server, env, processes):
     until(lambda: "hypr-ultrawide" in ctl("plugin", "list"), "plugin registration", server)
     until(lambda: json.loads(ctl("-j", "getoption", "plugin.ultrawide.min_column_width")).get("int") == 16,
           "plugin configuration after registration", server)
-    require(not json.loads(ctl("-j", "configerrors")), "Nested Lua configuration errors")
+    config_errors = ctl("configerrors")
+    require(not config_errors, f"Nested Lua configuration errors: {config_errors}")
 
     for i in range(1, 9):
         name = f"uw-test-{i}"
@@ -96,7 +98,7 @@ def exercise(root, server, env, processes):
     require(resized[last][2] == resized[first][2], "Column siblings must share the resized width")
     require(resized["uw-test-4"] == initial["uw-test-4"], "Unrelated column changed")
     ctl("reload")
-    until(lambda: not json.loads(ctl("-j", "configerrors")) and slots() == resized,
+    until(lambda: not ctl("configerrors") and slots() == resized,
           "retained proportions after reload", server)
     dispatch('layout("equalize")')
     until(lambda: slots() == initial, "equalization", server)
@@ -118,10 +120,23 @@ def exercise(root, server, env, processes):
     until(lambda: not clients()[first]["grouped"], "dissolving the group", server)
     dispatch(f'window.move({{window = "{addr}", workspace = "2", follow = true}})')
     until(lambda: clients()[first]["workspace"]["id"] == 2, "workspace transfer", server)
+    require(json.loads(ctl("-j", "activeworkspace"))["tiledLayout"] == "dwindle", "Workspace 2 lost Dwindle")
     dispatch('focus({workspace = "1"})')
     until(lambda: json.loads(ctl("-j", "activeworkspace"))["id"] == 1, "workspace switch", server)
+    def layout_is(name):
+        return json.loads(ctl("-j", "activeworkspace"))["tiledLayout"] == name
+
+    until(lambda: layout_is("ultrawide"), "workspace-specific layout", server)
+    for name in ("dwindle", "ultrawide"):
+        ctl("-r", "eval", f'hl.workspace_rule({{workspace = "1", layout = "{name}"}})')
+        until(lambda: layout_is(name), f"switch to {name}", server)
     require(ctl("plugin", "unload", str(PLUGIN)).lower() == "ok", "Plugin unload failed")
     until(lambda: "hypr-ultrawide" not in ctl("plugin", "list"), "clean unload", server)
+    until(lambda: layout_is("dwindle"), "Dwindle fallback", server)
+    require(ctl("plugin", "load", str(PLUGIN)).lower() == "ok", "Plugin reload failed")
+    until(lambda: layout_is("ultrawide"), "fresh layout after plugin reload", server)
+    require(ctl("plugin", "unload", str(PLUGIN)).lower() == "ok", "Final plugin unload failed")
+    until(lambda: layout_is("dwindle"), "final rollback", server)
     require(len(clients()) == 8, "Lost a client on unload")
 
 
