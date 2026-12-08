@@ -279,7 +279,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     minHeight = setting(handle, "plugin:ultrawide:min_row_height", "Minimum row allocation in logical pixels", 180);
     if (!HyprlandAPI::addTiledAlgo(handle, "ultrawide", &typeid(Ultrawide), [] { return makeUnique<Ultrawide>(); }))
         throw std::runtime_error("could not register the ultrawide layout");
-    return {"hypr-ultrawide", "Balanced columns for ultrawide monitors", "Dankomaister", "0.1.1"};
+    return {"hypr-ultrawide", "Balanced columns for ultrawide monitors", "Dankomaister", "0.1.2"};
 }
 
 // Hyprland unregisters the factory, replaces live algorithms and removes

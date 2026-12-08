@@ -2,7 +2,7 @@
 
 A native Hyprland tiling layout for wide monitors. Open three terminals and each gets one third of the workspace. Open a fifth with the default four-column limit and it shares the rightmost column. Drag a divider to give a browser more width or a terminal more height.
 
-**v0.1.1 is experimental.** The supported environment is Omarchy 4.6.0 with Hyprland 0.57.2 at upstream commit `11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947`. This maintenance version fixes directional moves at fractional tile boundaries. The original release was installed through hyprpm and tested on a 49-inch ultrawide alongside Hyprbars. [One-workspace test and recovery guide](docs/runtime.md) · [Changelog](CHANGELOG.md)
+**v0.1.2 is experimental.** This release adopts the BSD 3-Clause License. The supported environment is Omarchy 4.6.0 with Hyprland 0.57.2 at upstream commit `11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947`. The original release was installed through hyprpm and tested on a 49-inch ultrawide alongside Hyprbars. [One-workspace test and recovery guide](docs/runtime.md) · [Changelog](CHANGELOG.md)
 
 ## How windows are placed
 
@@ -139,7 +139,7 @@ For an existing, enabled hyprpm installation tracking the official repository, r
 hyprpm update && hyprctl plugin list
 ```
 
-If the running `hypr-ultrawide` still reports `0.1.0`, reload that plugin individually and verify it reports `0.1.1`.
+If the running `hypr-ultrawide` still reports an older version, reload that plugin individually and verify it reports `0.1.2`.
 
 ```sh
 hyprpm disable hypr-ultrawide && hyprpm enable hypr-ultrawide && hyprctl plugin list

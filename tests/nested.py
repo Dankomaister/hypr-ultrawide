@@ -92,11 +92,11 @@ def exercise(root, server, env, processes, args):
         def versions():
             return [p["version"] for p in json.loads(ctl("-j", "plugin", "list")) if p["name"] == "hypr-ultrawide"]
 
-        require(versions() == ["0.1.0"], "Expected the v0.1.0 module before replacement")
+        require(versions() in (["0.1.0"], ["0.1.1"]), "Expected a v0.1.0 or v0.1.1 module before replacement")
         require(ctl("plugin", "unload", str(plugin)) == "ok", "Could not unload old module")
         shutil.copyfile(PLUGIN, plugin)
         require(ctl("plugin", "load", str(plugin)) == "ok", "Could not load replacement")
-        wait(lambda: versions() == ["0.1.1"] and json.loads(ctl("-j", "activeworkspace"))["tiledLayout"] == "ultrawide",
+        wait(lambda: versions() == ["0.1.2"] and json.loads(ctl("-j", "activeworkspace"))["tiledLayout"] == "ultrawide",
              "replacement registration and workspace selection")
         for key, value in (("max_columns", 4), ("min_column_width", 128), ("min_row_height", 96)):
             require(json.loads(ctl("-j", "getoption", f"plugin.ultrawide.{key}"))["int"] == value,
@@ -187,7 +187,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--pointer", action="store_true", help="test native modifier and border drags")
     mode.add_argument("--monitors", action="store_true", help="test transfers and scaling on two virtual outputs")
-    mode.add_argument("--upgrade-from", type=Path, metavar="OLD_SO", help="replace a v0.1.0 module in the private session")
+    mode.add_argument("--upgrade-from", type=Path, metavar="OLD_SO", help="replace a v0.1.0 or v0.1.1 module in the private session")
     args = parser.parse_args()
     require(PLUGIN.is_file(), "Build the plugin with make first")
     config_text = CONFIG

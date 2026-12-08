@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.1.2 (experimental) — 2026-12-08
 
 - Changed the project license from MIT to BSD 3-Clause to match Hyprland. The v0.1.0 and v0.1.1 tags carry the original MIT project license.
 
