@@ -6,7 +6,7 @@
 - Added geometry regressions for all four directions, manual splits, minimum-height clamping, offset workspaces and workspace edges.
 - Added reproducible nested pointer, two-output and binary-upgrade tests. The native build, Lua settings, keybindings and plugin ABI checks retain their v0.1.0 interfaces.
 - Updated the GitHub Actions checkout step to the Node.js 24 runtime.
-- Recorded the v0.1.0 hyprpm installation and physical desktop results. Physical multi-monitor use and a live hyprpm upgrade to v0.1.1 remain unverified. [Validation and test procedure](docs/runtime.md)
+- Confirmed an in-place upgrade from v0.1.0 on the 49-inch Omarchy desktop. `hyprpm update` built and loaded v0.1.1, and the compositor listed both hypr-ultrawide and Hyprbars after the update. Transfers between physical monitors remain unverified. [Validation and test procedure](docs/runtime.md)
 
 ## v0.1.0 (experimental) — 2026-12-08
 

@@ -6,6 +6,8 @@ A live Omarchy 4.6.0 desktop trial matched the headers, executable and running c
 
 On workspace 91 the tester used a physical mouse to resize horizontally, vertically and diagonally with both Super + right drag and direct border dragging. All six gestures felt smooth and the dividers held their positions on release. The v0.1.0 installation from GitHub through hyprpm also built, installed, enabled and loaded successfully on the 49-inch Omarchy desktop. The tester confirmed automatic distribution, opening and closing after manual resizing, moving clients between workspaces and coexistence with Hyprbars.
 
+On the same desktop, `hyprpm update` found the repository update, built `build/hypr-ultrawide.so` and loaded v0.1.1. Two successive `hyprctl plugin list` queries showed hypr-ultrawide 0.1.1 and Hyprbars 1.0. The update completed without a separate disable/enable step.
+
 The automated nested test used eight Wayland clients, with ultrawide on workspace 1 and Dwindle on workspace 2. It checked actual client rectangles, native keyboard resizing on both axes, reload, floating, fullscreen, groups, swaps, transfers, Dwindle fallback and a second load/unload cycle.
 
 A separate host-backed Wayland virtual-pointer run exercised six native gestures with eight clients, 2-pixel borders and inner gaps of 4. Both Super + right drag and direct left-button border drag produced these measured changes:
@@ -43,7 +45,7 @@ python3 tests/nested.py --monitors
 - The monitor run adds a headless output with a mode of 1800 × 1050, scale 1.25 and origin (−1440, 64). It moves a manually resized workspace there and back, verifies its proportions, exercises monitor fallback on and off, and resizes an independent destination workspace.
 - To test a binary upgrade, pass a copy or path to an ABI-matched v0.1.0 module with `python3 tests/nested.py --upgrade-from /path/to/v0.1.0/hypr-ultrawide.so`. The rehearsal copies it into the private directory, opens clients, unloads it, replaces it at the same path and checks v0.1.1 registration, Lua settings and client survival.
 
-These are local compositor tests. The hosted CI jobs cover geometry, sanitizers and native compilation. Physical output transfers and a package-manager upgrade in the user's live session still require separate validation.
+These are local compositor tests. The hosted CI jobs cover geometry, sanitizers and native compilation. Transfers between physical monitors remain unverified.
 
 ## 2. Back up and inspect the baseline
 

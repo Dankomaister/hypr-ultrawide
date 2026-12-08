@@ -181,9 +181,10 @@ make clean
 | Lua | Native layout selection, dispatchers and binding examples were checked with the installed configuration parser. The nested test also read back a non-default plugin setting after registration. |
 | Nested compositor | Verified native loading, workspace-specific selection, eight-window geometry, keyboard resize, equalize, swaps, groups, fullscreen, floating, workspace transfer, config reload, layout switching and unloading/reloading. Six virtual-pointer gestures also produced the expected changes in client rectangles. |
 | Live Omarchy desktop (v0.1.0) | Installation and compilation from GitHub with hyprpm, enabling, loading, layout selection and automatic distribution passed. Horizontal, vertical and corner dragging, opening and closing after resizing, workspace transfers and coexistence with Hyprbars were verified on a 49-inch monitor. |
+| Live upgrade to v0.1.1 | On the same desktop, `hyprpm update` rebuilt and loaded the plugin. Two successive compositor queries listed hypr-ultrawide 0.1.1 alongside Hyprbars 1.0. |
 | CI | Workflow supplied for GCC and Clang geometry tests, sanitizers and a native build using the exact upstream Hyprland revision. |
 
-The v0.1.1 nested tests cover directional moves, mouse drags in both directions, minimum sizes, config reloads, virtual output transfers and replacement of a v0.1.0 module. Transfers between physical monitors and a live hyprpm upgrade to v0.1.1 remain unverified. [Developer test instructions and runtime acceptance checks](docs/runtime.md)
+The v0.1.1 nested tests cover directional moves, mouse drags in both directions, minimum sizes, config reloads, virtual output transfers and replacement of a v0.1.0 module. Transfers between physical monitors remain unverified. [Developer test instructions and runtime acceptance checks](docs/runtime.md)
 
 ### Design and limitations
 
